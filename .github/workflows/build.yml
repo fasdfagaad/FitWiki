@@ -4,8 +4,11 @@ name: Build FitWiki APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'FitWiki-project.zip'
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -21,18 +24,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Check Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
 
       - name: Extract project
         run: |
